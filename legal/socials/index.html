@@ -65,11 +65,16 @@ footer { display: grid; justify-items: center; gap: .5rem; margin-top: 1.5rem; }
 #done:hover span + span, #done:focus-visible span + span { opacity: 1; }
 
 
-#consent { position: fixed; left: 0; bottom: 0; width: 100%; z-index: 10; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; padding: 1rem; background: #0b0d11; border-top: 1px solid rgba(255,255,255,.1); font-size: .875rem; color: #d4d4d8; }
+/* the cookie bar is a small copy of the box: same frost, buttons like the link rows */
+#consent { position: fixed; left: 0; right: 0; bottom: 12px; z-index: 10; width: fit-content; max-width: calc(100% - 24px); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .75rem 1.5rem; padding: 1rem 1rem 1rem 1.25rem;
+    background: rgba(22,24,30,.82); -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%);
+    border: 1px solid rgba(255,255,255,.1); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 8px 32px rgba(0,0,0,.35); border-radius: 1.5rem; font-size: .875rem; line-height: 1.5; color: #d4d4d8; }
 #consent[hidden] { display: none; }
-#consent p { max-width: 46rem; }
-#consent button { min-height: 44px; padding: 0 1.5rem; border: 1px solid rgba(255,255,255,.35); border-radius: .75rem; font-weight: 700; }
-#consent button:hover { background: rgba(255,255,255,.1); }
+#consent p { flex: 1 1 16rem; max-width: 34rem; }
+#consent div { display: flex; flex: 1 0 auto; gap: .75rem; }
+#consent button { flex: 1; min-height: 44px; min-width: 7rem; padding: 0 1.25rem; border: 1px solid rgba(255,255,255,.1); border-radius: .75rem; font-weight: 700; color: #fff; transition: background-color .15s; }
+#consent button:hover { background: rgba(255,255,255,.07); }
+#consent button:active { background: rgba(255,255,255,.12); }
 
 @media (min-width: 640px) { main { padding: 1.5rem; } #box { padding: 1.75rem; } }
 /* no hover on touch screens, so say where the footer link goes */
@@ -128,10 +133,12 @@ footer { display: grid; justify-items: center; gap: .5rem; margin-top: 1.5rem; }
 </div>
 </main>
 
-<div id="consent" hidden>
-    <p>We use cookies and Google Analytics to improve our website and analyze traffic. Do you accept the use of cookies?</p>
-    <button type="button" data-consent="denied">Decline</button>
-    <button type="button" data-consent="granted">Accept</button>
+<div id="consent" role="region" aria-label="Cookie notice" hidden>
+    <p>I use cookies and Google Analytics to improve my website and analyze traffic. Do you accept the use of cookies?</p>
+    <div>
+        <button type="button" data-consent="denied">Decline</button>
+        <button type="button" data-consent="granted">Accept</button>
+    </div>
 </div>
 
 <script>

@@ -69,11 +69,16 @@ footer { display: grid; justify-items: center; gap: .5rem; margin-top: 1.5rem; }
 #legal { justify-self: center; color: #a1a1aa; font-size: .75rem; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .1em; padding: .75rem 0; }
 #legal:hover { color: #fff; }
 
-#consent { position: fixed; left: 0; bottom: 0; width: 100%; z-index: 10; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; padding: 1rem; background: #0b0d11; border-top: 1px solid rgba(255,255,255,.1); font-size: .875rem; color: #d4d4d8; }
+/* the cookie bar is a small copy of the box: same frost, buttons like the link rows */
+#consent { position: fixed; left: 0; right: 0; bottom: 12px; z-index: 10; width: fit-content; max-width: calc(100% - 24px); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .75rem 1.5rem; padding: 1rem 1rem 1rem 1.25rem;
+    background: rgba(22,24,30,.82); -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%);
+    border: 1px solid rgba(255,255,255,.1); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 8px 32px rgba(0,0,0,.35); border-radius: 1.5rem; font-size: .875rem; line-height: 1.5; color: #d4d4d8; }
 #consent[hidden] { display: none; }
-#consent p { max-width: 46rem; }
-#consent button { min-height: 44px; padding: 0 1.5rem; border: 1px solid rgba(255,255,255,.35); border-radius: .75rem; font-weight: 700; }
-#consent button:hover { background: rgba(255,255,255,.1); }
+#consent p { flex: 1 1 16rem; max-width: 34rem; }
+#consent div { display: flex; flex: 1 0 auto; gap: .75rem; }
+#consent button { flex: 1; min-height: 44px; min-width: 7rem; padding: 0 1.25rem; border: 1px solid rgba(255,255,255,.1); border-radius: .75rem; font-weight: 700; color: #fff; transition: background-color .15s; }
+#consent button:hover { background: rgba(255,255,255,.07); }
+#consent button:active { background: rgba(255,255,255,.12); }
 
 @media (min-width: 640px) { main { padding: 1.5rem; } #box { padding: 1.75rem; } }
 /* no hover on touch screens, so say where the footer link goes */
@@ -129,10 +134,12 @@ footer { display: grid; justify-items: center; gap: .5rem; margin-top: 1.5rem; }
 </div>
 </main>
 
-<div id="consent" hidden>
-    <p>We use cookies and Google Analytics to improve our website and analyze traffic. Do you accept the use of cookies?</p>
-    <button type="button" data-consent="denied">Decline</button>
-    <button type="button" data-consent="granted">Accept</button>
+<div id="consent" role="region" aria-label="Cookie notice" hidden>
+    <p>I use cookies and Google Analytics to improve my website and analyze traffic. Do you accept the use of cookies?</p>
+    <div>
+        <button type="button" data-consent="denied">Decline</button>
+        <button type="button" data-consent="granted">Accept</button>
+    </div>
 </div>
 
 <script>
@@ -172,8 +179,8 @@ function fit() {
     const main = document.querySelector('main'), box = document.getElementById('box'), bar = document.getElementById('consent');
     main.style.cssText = ''; bar.style.zoom = ''; document.body.style.paddingBottom = '';
     // phones: nothing is scaled, the page just scrolls far enough to clear the bar
-    if (innerWidth < 900) { document.body.style.paddingBottom = `${bar.offsetHeight}px`; return; }
-    const width = main.offsetWidth, height = box.offsetHeight, barHeight = bar.offsetHeight;
+    if (innerWidth < 900) { document.body.style.paddingBottom = `${bar.offsetHeight && bar.offsetHeight + 24}px`; return; }
+    const width = main.offsetWidth, height = box.offsetHeight, barHeight = bar.offsetHeight && bar.offsetHeight + 12;
     const zoom = Math.max(1, Math.min(innerWidth / width, innerHeight * 0.88 / (height + barHeight)));
     const space = Math.max(16, (innerHeight / zoom - barHeight - height) / 2);
     bar.style.zoom = zoom;
