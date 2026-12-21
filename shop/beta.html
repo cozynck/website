@@ -259,7 +259,7 @@
                     return 'Shop';
                 };
 
-                fetch('https://raw.githubusercontent.com/der46er/website/refs/heads/main/shop/products.json')
+                fetch('https://raw.githubusercontent.com/cozynck/website/refs/heads/main/shop/products.json')
                     .then(res => res.json())
                     .then(data => {
                         const parsedProducts = data.map(item => ({
