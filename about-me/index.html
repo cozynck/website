@@ -1137,10 +1137,6 @@
             actPill.innerText = localizedText;
             actPill.className = `text-[10px] sm:text-xs font-bold uppercase tracking-widest ${colorClass} truncate transition-colors duration-300`;
 
-            const before = spotifyNow && spotifyNow.song + spotifyNow.artist;
-            spotifyNow = user.listening_to_spotify ? user.spotify : null;
-            // redraw an open Music tab when the song changes
-            if ((spotifyNow && spotifyNow.song + spotifyNow.artist) !== before && document.querySelector('#term-out [data-music="now"]')) musicShow(false);
         }
 
         // ---- the Music tab: now playing with the cover on the right, or the favorite songs ----
@@ -1248,6 +1244,18 @@
             document.getElementById('spotify-rest').style.flexGrow = 1 - at / length;
         }
         (function glide() { spotifyTick(); requestAnimationFrame(glide); })();
+
+        // the song comes from my own server, Lanyard is only used for the Discord status
+        async function loadNowPlaying() {
+            let d = { playing: false };
+            try { d = await (await fetch('https://nowplaying.thataustrianone.eu/', { cache: 'no-store' })).json(); } catch { /* show nothing playing */ }
+            const before = spotifyNow && spotifyNow.song + spotifyNow.artist;
+            spotifyNow = d.playing ? { song: d.song, artist: d.artist, album_art_url: d.art, track_id: d.url.split('/').pop(), timestamps: d.timestamps } : null;
+            // redraw an open Music tab when the song changes
+            if ((spotifyNow && spotifyNow.song + spotifyNow.artist) !== before && document.querySelector('#term-out [data-music="now"]')) musicShow(false);
+        }
+        loadNowPlaying();
+        setInterval(() => document.hidden || loadNowPlaying(), 5000);
 
         function initLanyardWebSocket() {
             let heartbeatInterval = null;

@@ -79,6 +79,23 @@ footer { display: grid; justify-items: center; gap: .5rem; margin-top: 1.5rem; }
 /* no hover on touch screens, so say where the footer link goes */
 @media (hover: none) { #done span { grid-area: auto; } #done span + span { opacity: 1; margin-top: .5rem; font-size: .6875rem; color: #a1a1aa; } }
 @media (prefers-reduced-motion: reduce) { #box, .vinyl img { animation: none; } * { transition: none !important; } }
+@media (max-width: 899px) { #sites + #links { margin-top: 0; border-top: 1px solid rgba(255,255,255,.08); } }
+/* PC: use the whole screen, profile on the left, links in columns. Phones keep the narrow box. */
+@media (min-width: 900px) {
+    main { max-width: 1320px; padding: 16px 24px 24px; }  /* same width as the About page */
+    #box { display: grid; grid-template-columns: minmax(20rem, 24rem) 1fr; grid-template-rows: repeat(6, auto) 1fr; column-gap: 2rem; padding: 3rem 2rem 2rem; }
+    h1 { grid-column: 1 / -1; }
+    #tiktok { grid-area: 2 / 1; margin-top: 3rem; }
+    #tiktok img { width: 9rem; height: 9rem; }
+    .srb { grid-area: 3 / 1; max-width: none; width: 100%; }
+    #now { grid-area: 4 / 1; }
+    ul#sites { grid-area: 5 / 1; }
+    footer { grid-area: 6 / 1; margin-top: 1rem; }
+    ul#links { grid-area: 2 / 2 / 8 / 3; margin-top: 3rem; border: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); grid-auto-rows: 4.5rem; gap: .75rem; align-content: start; }
+    ul#sites { display: grid; gap: .75rem; }
+    ul#sites li, ul#links li { border: 1px solid rgba(255,255,255,.1); border-radius: .75rem; }
+    ul#sites li a, ul#links li a { height: 100%; min-height: 3.5rem; padding: 0 1.25rem; border-radius: .75rem; }
+}
 </style>
 </head>
 <body data-garden="red">
@@ -102,6 +119,7 @@ footer { display: grid; justify-items: center; gap: .5rem; margin-top: 1.5rem; }
         <span><b id="song">Spotify</b><small id="artist">Connecting...</small></span>
     </a>
 
+    <ul id="sites"></ul>
     <ul id="links"></ul>
 
     <footer>
@@ -122,62 +140,73 @@ footer { display: grid; justify-items: center; gap: .5rem; margin-top: 1.5rem; }
 const links = [
     ['thataustrianone.eu', '', '#f87171', '', 'https://thataustrianone.eu/'],
     ['PRØJECTZ3RO', 'z3ro', '#ffffff', '', 'https://pr0jectz3ro.eu'],
+    ['txao.eu', 'txao', '#ffffff', '', 'https://txao.eu/'],
     ['Ko-fi', 'kofi', '#ff7a45', 'support', 'https://ko-fi.com/txao'],
     ['Discord', 'discord', '#7983f5', 'invite', 'https://discord.gg/tKrjq8rdGv'],
     ['YouTube', 'youtube', '#ff4444', '@cozynck', 'https://youtube.com/@cozynck'],
     ['Instagram', 'instagram', '#ff5c8a', 'uncozynck', 'https://instagram.com/uncozynck'],
+    ['Pinterest', 'pinterest', '#e60023', 'cozynck', 'https://pinterest.com/cozynck'],
     ['Twitch', 'twitch', '#a970ff', 'uncozynck', 'https://twitch.tv/uncozynck'],
     ['Kick', 'kick', '#58fc1f', 'cozynck', 'https://kick.com/cozynck'],
     ['X', 'x', '#ffffff', 'cozynck', 'https://twitter.com/cozynck'],
-    ['Reddit', 'reddit', '#ff4500', 'cozynck', 'https://reddit.com/user/cozynck'],
     ['Bluesky', 'bluesky', '#3d9bff', 'thataustrianone.eu', 'https://bsky.app/profile/thataustrianone.eu'],
     ['Telegram', 'telegram', '#2fb0ee', 'cozynck', 'https://t.me/cozynck'],
     ['VK', 'vk', '#3d9bff', 'cozynck', 'https://vk.ru/cozynck'],
     ['Steam', 'steam', '#66c0f4', 'cozynck', 'https://steamcommunity.com/id/cozynck'],
+    ['Reddit', 'reddit', '#ff4500', 'cozynck', 'https://reddit.com/user/cozynck'],
     ['GitHub', 'github', '#ffffff', 'cozynck', 'https://github.com/cozynck']
 ];
 // all values above are our own constants, nothing from outside goes into this markup
 const notes = { invite: 'server invite', support: 'support me' };
-document.getElementById('links').innerHTML = links.map(([name, slug, colour, handle, url]) => {
-    const icon = slug === 'z3ro' ? 'url(https://thataustrianone.eu/assets/pr0jectz3ro-mark.png?v=2)' : slug ? `url(https://cdn.simpleicons.org/${slug})` : 'url(https://thataustrianone.eu/assets/favicon.png)';
+const row = ([name, slug, colour, handle, url]) => {
+    const icon = slug === 'txao' ? 'url(data:image/png;base64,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)' : slug === 'z3ro' ? 'url(https://thataustrianone.eu/assets/pr0jectz3ro-mark.png?v=2)' : slug ? `url(https://cdn.simpleicons.org/${slug})` : 'url(https://thataustrianone.eu/assets/favicon.png)';
     return `<li><a href="${url}" target="_blank" rel="noopener noreferrer" style="--c:${colour}"><span class="i" style="--i:${icon}" aria-hidden="true"></span><b>${name}</b><small>${notes[handle] || handle}</small></a></li>`;
-}).join('');
+};
+// my own sites (no handle) sit under Spotify on PC, the accounts fill the columns
+document.getElementById('sites').innerHTML = links.filter(link => !link[3]).map(row).join('');
+document.getElementById('links').innerHTML = links.filter(link => link[3]).map(row).join('');
 document.getElementById('year').textContent = new Date().getFullYear();
 
+// PC: scale the box and the cookie bar together, keeping room above and below the box
+function fit() {
+    const main = document.querySelector('main'), box = document.getElementById('box'), bar = document.getElementById('consent');
+    main.style.cssText = ''; bar.style.zoom = ''; document.body.style.paddingBottom = '';
+    // phones: nothing is scaled, the page just scrolls far enough to clear the bar
+    if (innerWidth < 900) { document.body.style.paddingBottom = `${bar.offsetHeight}px`; return; }
+    const width = main.offsetWidth, height = box.offsetHeight, barHeight = bar.offsetHeight;
+    const zoom = Math.max(1, Math.min(innerWidth / width, innerHeight * 0.88 / (height + barHeight)));
+    const space = Math.max(16, (innerHeight / zoom - barHeight - height) / 2);
+    bar.style.zoom = zoom;
+    main.style.cssText = `width: ${width}px; zoom: ${zoom}; padding-top: ${space}px; padding-bottom: ${space}px`;
+    document.body.style.paddingBottom = `${barHeight * zoom}px`;
+}
+addEventListener('resize', fit);
+addEventListener('load', fit);
+// after Accept or Decline the bar is gone
+document.getElementById('consent').addEventListener('click', () => setTimeout(fit));
+document.fonts.ready.then(fit);
+fit();
+
 // what is playing right now, pushed by Lanyard the moment it changes
-let socket;
+
 function showSong(playing, idle) {
     document.getElementById('now').classList.toggle('idle', !playing);
     document.getElementById('cover').src = playing && playing.album_art_url || 'https://cdn.simpleicons.org/spotify';
     document.getElementById('song').textContent = playing ? playing.song : 'Spotify';
     document.getElementById('artist').textContent = playing ? playing.artist : idle;
 }
-function listen() {
-    const ws = socket = new WebSocket('wss://api.lanyard.rest/socket');
-    let beat;
-    ws.onmessage = event => {
-        const message = JSON.parse(event.data);
-        if (message.op === 1) {
-            ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: '964500222870945873' } }));
-            beat = setInterval(() => ws.send(JSON.stringify({ op: 3 })), message.d.heartbeat_interval);
-        }
-        if (message.t === 'INIT_STATE' || message.t === 'PRESENCE_UPDATE') showSong(message.d.listening_to_spotify && message.d.spotify, 'Not playing right now');
-    };
-    ws.onclose = () => {
-        clearInterval(beat);
-        if (ws !== socket) return;   // replaced on purpose
+// what my own server says is playing, asked again every 10 seconds while the page is visible
+async function listen() {
+    try {
+        const d = await (await fetch('https://nowplaying.thataustrianone.eu/', { cache: 'no-store' })).json();
+        showSong(d.playing ? { song: d.song, artist: d.artist, album_art_url: d.art } : null, 'Not playing right now');
+    } catch {
         showSong(null, 'Cannot load the current song');
-        setTimeout(() => { if (ws === socket) listen(); }, 5000);
-    };
+    }
 }
 listen();
-// phones freeze background tabs, so ask afresh when the page comes back
-document.addEventListener('visibilitychange', () => {
-    if (document.hidden) return;
-    const old = socket;
-    listen();
-    old.close();
-});
+setInterval(() => document.hidden || listen(), 5000);
+document.addEventListener('visibilitychange', () => document.hidden || listen());
 
 // on txao.eu the tab icon is the TXAO logo
 if (/(^|\.)txao\.eu$/.test(location.hostname)) document.querySelector('link[rel="icon"]').href = '/assets/txao-favicon-512.png';
